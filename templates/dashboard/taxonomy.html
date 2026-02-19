@@ -1,0 +1,51 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Taxonomy | {{ site_settings.site_name }}{% endblock %}
+
+{% block dashboard_content %}
+<h1 class="h3 display-font mb-3">Categories & tags</h1>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="surface-card p-3 h-100">
+      <h2 class="h5">Add category</h2>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="category">
+        {{ category_form.as_p }}
+        <button class="btn btn-primary btn-sm" type="submit">Save category</button>
+      </form>
+      <hr>
+      <h3 class="h6">Existing categories</h3>
+      <ul class="list-unstyled mb-0">
+        {% for category in categories %}
+          <li>{{ category.name }}</li>
+        {% empty %}
+          <li class="text-muted">No categories.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="surface-card p-3 h-100">
+      <h2 class="h5">Add tag</h2>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="tag">
+        {{ tag_form.as_p }}
+        <button class="btn btn-primary btn-sm" type="submit">Save tag</button>
+      </form>
+      <hr>
+      <h3 class="h6">Existing tags</h3>
+      <ul class="list-unstyled mb-0">
+        {% for tag in tags %}
+          <li>#{{ tag.name }}</li>
+        {% empty %}
+          <li class="text-muted">No tags.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

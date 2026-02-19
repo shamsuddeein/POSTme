@@ -1,0 +1,100 @@
+{% extends 'dashboard/base.html' %}
+{% load humanize %}
+
+{% block title %}Dashboard | {{ site_settings.site_name }}{% endblock %}
+
+{% block dashboard_content %}
+<section class="dashboard-page-head surface-card p-3 p-lg-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <p class="dashboard-kicker mb-1">Control Room</p>
+      <h1 class="h3 display-font mb-1">Overview</h1>
+      <p class="text-muted mb-0">Monitor content output, engagement, and moderation health.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-primary btn-sm px-3" href="{% url 'dashboard:post_create' %}">New post</a>
+      <a class="btn btn-outline-primary btn-sm px-3" href="{% url 'dashboard:post_list' %}">Manage content</a>
+    </div>
+  </div>
+</section>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="surface-card p-3 h-100 dashboard-metric metric-posts">
+      <p class="dashboard-metric-label mb-1">Total posts</p>
+      <p class="dashboard-metric-value mb-1">{{ total_posts|intcomma }}</p>
+      <p class="dashboard-metric-note mb-0">All authored content</p>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="surface-card p-3 h-100 dashboard-metric metric-published">
+      <p class="dashboard-metric-label mb-1">Published</p>
+      <p class="dashboard-metric-value mb-1">{{ published_posts|intcomma }}</p>
+      <p class="dashboard-metric-note mb-0">Live on the site</p>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="surface-card p-3 h-100 dashboard-metric metric-likes">
+      <p class="dashboard-metric-label mb-1">Total likes</p>
+      <p class="dashboard-metric-value mb-1">{{ total_likes|intcomma }}</p>
+      <p class="dashboard-metric-note mb-0">Reader engagement</p>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="surface-card p-3 h-100 dashboard-metric metric-comments">
+      <p class="dashboard-metric-label mb-1">Comments pending</p>
+      <p class="dashboard-metric-value mb-1">{{ comments_pending|intcomma }}</p>
+      <p class="dashboard-metric-note mb-0">Needs moderation</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="surface-card p-3 p-lg-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h5 display-font mb-0">Top posts</h2>
+        <a href="{% url 'dashboard:post_list' %}" class="small text-decoration-none">View all</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 dashboard-table">
+          <thead>
+            <tr><th>Post</th><th>Likes</th><th>Views</th></tr>
+          </thead>
+          <tbody>
+            {% for post in top_posts %}
+              <tr>
+                <td><a href="{% url 'dashboard:post_edit' post.id %}">{{ post.title }}</a></td>
+                <td>{{ post.total_likes }}</td>
+                <td>{{ post.view_count }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="text-muted">No posts yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="surface-card p-3 p-lg-4 h-100">
+      <h2 class="h5 display-font mb-3">Recent admin activity</h2>
+      <ul class="list-unstyled mb-0 dashboard-activity-list">
+        {% for log in recent_audit_logs %}
+          <li class="dashboard-activity-item">
+            <p class="fw-semibold mb-1">{{ log.action_label }}</p>
+            <small class="text-muted d-block">
+              {% if log.actor %}{{ log.actor.username }}{% else %}system{% endif %}
+              • {{ log.created_at|timesince }} ago
+            </small>
+            <small class="text-muted d-block">{{ log.created_at|date:"M d, Y H:i" }}</small>
+          </li>
+        {% empty %}
+          <li class="text-muted">No recent actions.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

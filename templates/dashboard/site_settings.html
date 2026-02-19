@@ -1,0 +1,115 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Site Settings | {{ site_settings.site_name }}{% endblock %}
+
+{% block dashboard_content %}
+<section class="dashboard-page-head surface-card p-3 p-lg-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <p class="dashboard-kicker mb-1">Branding</p>
+      <h1 class="h3 display-font mb-1">Site settings</h1>
+      <p class="text-muted mb-0">Control your logo, theme, and homepage copy from one place.</p>
+    </div>
+  </div>
+</section>
+
+<form method="post" enctype="multipart/form-data" class="row g-3 g-lg-4">
+  {% csrf_token %}
+
+  <div class="col-lg-8">
+    <div class="surface-card p-3 p-lg-4 site-settings-card">
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          {% for error in form.non_field_errors %}
+            <div>{{ error }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" for="{{ form.site_name.id_for_label }}">Site name</label>
+          {{ form.site_name }}
+          {% for error in form.site_name.errors %}
+            <div class="invalid-feedback d-block">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" for="{{ form.primary_color.id_for_label }}">Primary color</label>
+          <div class="d-flex align-items-center gap-2">
+            {{ form.primary_color }}
+            <small class="text-muted" data-preview-color-text>{{ form.instance.primary_color|default:'#0d6efd' }}</small>
+          </div>
+          {% for error in form.primary_color.errors %}
+            <div class="invalid-feedback d-block">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" for="{{ form.default_theme.id_for_label }}">Default theme</label>
+          {{ form.default_theme }}
+          {% for error in form.default_theme.errors %}
+            <div class="invalid-feedback d-block">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold" for="{{ form.footer_text.id_for_label }}">Footer text</label>
+          {{ form.footer_text }}
+          {% for error in form.footer_text.errors %}
+            <div class="invalid-feedback d-block">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="{{ form.hero_text.id_for_label }}">Homepage hero text</label>
+          {{ form.hero_text }}
+          {% for error in form.hero_text.errors %}
+            <div class="invalid-feedback d-block">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="{{ form.logo.id_for_label }}">Logo</label>
+          <div class="site-logo-field">
+            {{ form.logo }}
+          </div>
+          {% for error in form.logo.errors %}
+            <div class="invalid-feedback d-block">{{ error }}</div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-primary px-4" type="submit">Save settings</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <aside class="surface-card p-3 p-lg-4 site-preview-card position-sticky" style="top: 90px;">
+      <p class="dashboard-kicker mb-2">Live preview</p>
+      <div class="site-preview-shell" data-site-preview>
+        <div class="site-preview-nav">
+          <div class="site-preview-logo" data-preview-logo data-default-initial="{{ form.instance.site_name|default:'P'|slice:':1' }}">
+            {% if form.instance.logo %}
+              <img src="{{ form.instance.logo.url }}" alt="Current logo">
+            {% else %}
+              {{ form.instance.site_name|default:'P'|slice:':1' }}
+            {% endif %}
+          </div>
+          <strong class="site-preview-name" data-preview-site-name>{{ form.instance.site_name|default:'POSTme' }}</strong>
+        </div>
+        <div class="site-preview-hero">
+          <h3 class="h6 mb-2">Homepage hero</h3>
+          <p class="mb-3 small" data-preview-hero-text>{{ form.instance.hero_text }}</p>
+          <button type="button" class="btn btn-sm btn-primary">Read articles</button>
+        </div>
+        <div class="site-preview-footer" data-preview-footer>{{ form.instance.footer_text|default:'Built with POSTme' }}</div>
+      </div>
+      <p class="small text-muted mb-0 mt-3">Preview updates as you type before saving.</p>
+    </aside>
+  </div>
+</form>
+{% endblock %}

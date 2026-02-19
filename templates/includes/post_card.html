@@ -1,0 +1,13 @@
+<article class="surface-card p-3 h-100 post-card {% if card_variant %}post-card-{{ card_variant }}{% endif %}">
+  {% if post.cover_image %}
+    <div class="post-card-cover mb-3">
+      <img src="{{ post.cover_image.url }}" class="img-fluid rounded post-card-image" alt="{{ post.title }} cover">
+    </div>
+  {% endif %}
+  <h3 class="h5 display-font post-card-title"><a class="text-decoration-none" href="{% url 'publishing:detail' post.slug %}">{{ post.title }}</a></h3>
+  <p class="text-muted mb-2 post-card-summary">{{ post.summary|truncatewords:24 }}</p>
+  <div class="small text-muted d-flex justify-content-between post-card-meta">
+    <span>{{ post.reading_time_minutes }} min read</span>
+    <span>{{ post.published_at|date:"M d, Y" }}</span>
+  </div>
+</article>

@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }} | {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<article class="row g-4">
+  <div class="col-lg-8">
+    <header class="mb-4">
+      <h1 class="display-font mb-2">{{ post.title }}</h1>
+      <p class="text-muted mb-1">{{ post.summary }}</p>
+      <div class="small text-muted d-flex gap-3 flex-wrap">
+        <span>{{ post.reading_time_minutes }} min read</span>
+        <span>{{ post.published_at|date:"M d, Y" }}</span>
+        <span>{{ post.view_count }} views</span>
+      </div>
+      <div class="mt-2">
+        {% for category in post.categories.all %}
+          <a class="badge text-bg-light text-decoration-none" href="{% url 'publishing:category_posts' category.slug %}">{{ category.name }}</a>
+        {% endfor %}
+        {% for tag in post.tags.all %}
+          <a class="badge text-bg-secondary text-decoration-none" href="{% url 'publishing:tag_posts' tag.slug %}">#{{ tag.name }}</a>
+        {% endfor %}
+      </div>
+    </header>
+
+    {% if post.cover_image %}
+      {% if post.content_mode != 'document' or not doc_page_obj or doc_page_obj.number == 1 %}
+        {% if post.content_mode == 'document' %}
+          <figure class="doc-cover-frame mb-4" aria-label="{{ post.title }} cover image">
+            <img src="{{ post.cover_image.url }}" class="doc-cover-backdrop" alt="" aria-hidden="true">
+            <img src="{{ post.cover_image.url }}" class="doc-cover-image" alt="{{ post.title }} cover image">
+          </figure>
+        {% else %}
+          <img src="{{ post.cover_image.url }}" class="img-fluid rounded mb-4" alt="{{ post.title }} cover image">
+        {% endif %}
+      {% endif %}
+    {% endif %}
+
+    {% if post.content_mode == 'document' and doc_page_obj %}
+      <section class="doc-reader-shell mb-4">
+        <div class="doc-reader-header surface-card p-3 p-md-4 mb-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <p class="doc-reader-kicker mb-1">Reader Mode</p>
+              <p class="mb-0 small text-muted">Page {{ doc_page_obj.number }} of {{ doc_total_pages }}</p>
+            </div>
+          </div>
+
+          <div class="doc-reader-progress mt-3" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ doc_progress_percent }}">
+            <span class="doc-reader-progress-bar" style="width: {{ doc_progress_percent }}%;"></span>
+          </div>
+
+          {% if doc_total_pages > 1 %}
+            <form method="get" class="doc-page-jump mt-3 d-flex flex-wrap gap-2 align-items-center">
+              <label class="small text-muted mb-0" for="doc-page-select">Jump to page</label>
+              <select id="doc-page-select" name="doc_page" class="form-select form-select-sm">
+                {% for page in doc_page_select_options %}
+                  <option value="{{ page.number }}" {% if page.is_active %}selected{% endif %}>
+                    Page {{ page.number }}{% if page.label %}: {{ page.label|truncatechars:40 }}{% endif %}
+                  </option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-outline-primary btn-sm">Go</button>
+            </form>
+          {% endif %}
+        </div>
+
+        {% if post_body_html %}
+          <div class="post-body doc-reader-body mb-0">{{ post_body_html|safe }}</div>
+          <div class="doc-reader-footer d-flex justify-content-end gap-2 mt-3">
+            {% if doc_page_obj.has_previous %}
+              <a class="btn btn-outline-primary btn-sm rounded-pill px-3" href="?doc_page={{ doc_page_obj.previous_page_number }}">Previous page</a>
+            {% endif %}
+            {% if doc_page_obj.has_next %}
+              <a class="btn btn-primary btn-sm rounded-pill px-3" href="?doc_page={{ doc_page_obj.next_page_number }}">Next page</a>
+            {% else %}
+              <span class="btn btn-primary btn-sm rounded-pill px-3 disabled">Last page</span>
+            {% endif %}
+          </div>
+        {% else %}
+          <p class="text-muted">This article has no readable content yet.</p>
+        {% endif %}
+      </section>
+    {% else %}
+      {% if post_body_html %}
+        <div class="post-body mb-4">{{ post_body_html|safe }}</div>
+      {% else %}
+        <p class="text-muted">This article has no readable content yet.</p>
+      {% endif %}
+    {% endif %}
+
+    {% if post.content_mode == 'markdown' %}
+      <section class="mb-4">
+        <h2 class="h5 display-font">Attachments</h2>
+        {% for attachment in post.attachments.all %}
+          <div class="reader-attachment p-3 mb-3">
+            {% if attachment.attachment_type == 'pdf' %}
+              <h3 class="h6">PDF preview</h3>
+              <iframe src="{{ attachment.file.url }}" width="100%" height="480" title="PDF preview" class="rounded border"></iframe>
+              <a href="{{ attachment.file.url }}" class="btn btn-outline-primary btn-sm mt-2" download>Download PDF</a>
+            {% elif attachment.attachment_type == 'docx' %}
+              <h3 class="h6">DOCX attachment</h3>
+              <a href="{{ attachment.file.url }}" class="btn btn-outline-primary btn-sm mb-2" download>Download DOCX</a>
+              {% if attachment.extracted_text %}
+                <details>
+                  <summary>Preview extracted text</summary>
+                  <pre class="mt-2 mb-0 p-2 bg-light rounded">{{ attachment.extracted_text }}</pre>
+                </details>
+              {% endif %}
+            {% else %}
+              <a href="{{ attachment.file.url }}" class="btn btn-outline-primary btn-sm" download>Download file</a>
+            {% endif %}
+          </div>
+        {% empty %}
+          <p class="text-muted">No attachments.</p>
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    <section class="mb-4">
+      <div class="d-flex align-items-center gap-2">
+        {% if user.is_authenticated %}
+          <button
+            class="btn {% if user_liked %}btn-primary{% else %}btn-outline-primary{% endif %}"
+            data-like-button
+            data-url="{% url 'interactions:toggle_like' post.slug %}"
+            data-liked="{% if user_liked %}1{% else %}0{% endif %}">
+            Like (<span data-like-count>{{ like_count }}</span>)
+          </button>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary">Login to like ({{ like_count }})</a>
+        {% endif %}
+      </div>
+    </section>
+
+    <section id="comments" class="comment-thread">
+      <h2 class="h5 display-font">Comments</h2>
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'interactions:add_comment' post.slug %}" class="surface-card p-3 mb-3" data-comment-form>
+          {% csrf_token %}
+          {{ comment_form.body.label_tag }}
+          {{ comment_form.body }}
+          <button type="submit" class="btn btn-primary btn-sm mt-2">Post comment</button>
+        </form>
+      {% else %}
+        <p><a href="{% url 'accounts:login' %}">Log in</a> to comment.</p>
+      {% endif %}
+
+      {% for comment in top_level_comments %}
+        {% include 'includes/comment_item.html' with comment=comment post=post %}
+      {% empty %}
+        <p class="text-muted">No comments yet.</p>
+      {% endfor %}
+    </section>
+  </div>
+
+  <aside class="col-lg-4">
+    {% if show_doc_page_map %}
+      <div class="surface-card doc-reader-panel p-3 mb-3 position-sticky" style="top: 90px;">
+        <h2 class="h6 display-font">Reading pages</h2>
+        <div class="list-group reader-page-list">
+          {% for page in doc_page_links %}
+            {% if page.is_gap %}
+              <span class="list-group-item reader-page-gap text-muted small">...</span>
+            {% else %}
+              <a href="?doc_page={{ page.number }}" class="list-group-item list-group-item-action {% if page.is_active %}active{% endif %}">
+                <span class="small d-block">Page {{ page.number }}</span>
+                <span>{{ page.label }}</span>
+              </a>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if toc_items and post.content_mode != 'document' %}
+      <div class="surface-card toc-panel p-3 mb-3 {% if not show_doc_page_map %}position-sticky{% endif %}" {% if not show_doc_page_map %}style="top: 90px;"{% endif %}>
+        <h2 class="h6 display-font">Table of contents</h2>
+        <ul class="list-unstyled small mb-0">
+          {% for item in toc_items %}
+            <li class="ms-{% if item.level > 1 %}{{ item.level|add:'-1' }}{% else %}0{% endif %} mb-1">
+              <a href="#{{ item.anchor }}" class="text-decoration-none">{{ item.label }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <div class="surface-card p-3">
+      <h2 class="h6 display-font">Related posts</h2>
+      <ul class="list-unstyled mb-0">
+        {% for related in related_posts %}
+          <li class="mb-2"><a href="{% url 'publishing:detail' related.slug %}">{{ related.title }}</a></li>
+        {% empty %}
+          <li class="text-muted">No related posts yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </aside>
+</article>
+{% endblock %}

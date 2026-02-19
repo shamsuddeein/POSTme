@@ -1,0 +1,43 @@
+<div class="comment-box mb-3">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <strong>{{ comment.user.username }}</strong>
+      <small class="text-muted ms-2">{{ comment.created_at|date:"M d, Y H:i" }}</small>
+    </div>
+    {% if user.is_authenticated %}
+      <div class="d-flex gap-1">
+        {% if user == comment.user and comment.status != 'hidden' and comment.status != 'deleted' %}
+          <form method="post" action="{% url 'interactions:edit_comment' comment.id %}" class="d-inline" data-comment-form>
+            {% csrf_token %}
+            <textarea name="body" class="form-control form-control-sm mb-1" rows="2">{{ comment.body }}</textarea>
+            <button class="btn btn-sm btn-outline-secondary" type="submit">Save edit</button>
+          </form>
+        {% endif %}
+        {% if user == comment.user or user.role == 'owner' or user.role == 'moderator' %}
+          <form method="post" action="{% url 'interactions:delete_comment' comment.id %}" class="d-inline">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+  <p class="mb-2">{{ comment.body }}</p>
+
+  {% if user.is_authenticated and not comment.parent %}
+    <form method="post" action="{% url 'interactions:add_comment' post.slug %}" class="mt-2" data-comment-form>
+      {% csrf_token %}
+      <input type="hidden" name="parent_id" value="{{ comment.id }}">
+      <textarea name="body" class="form-control form-control-sm mb-2" rows="2" placeholder="Reply..."></textarea>
+      <button type="submit" class="btn btn-sm btn-primary">Reply</button>
+    </form>
+  {% endif %}
+
+  {% for reply in comment.replies.all %}
+    {% if reply.status == 'approved' %}
+      <div class="ms-4 mt-2">
+        {% include 'includes/comment_item.html' with comment=reply post=post %}
+      </div>
+    {% endif %}
+  {% endfor %}
+</div>

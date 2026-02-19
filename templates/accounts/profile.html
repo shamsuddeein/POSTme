@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile | {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<section class="surface-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div class="d-flex align-items-center gap-3">
+      {% if user.avatar %}
+        <img src="{{ user.avatar.url }}" alt="{{ user.username }} avatar" class="profile-avatar">
+      {% else %}
+        <div class="profile-avatar-fallback">{{ user.username|first|upper }}</div>
+      {% endif %}
+      <div>
+        <h1 class="h3 display-font mb-1">{{ user.username }}</h1>
+        <p class="text-muted mb-1">{{ user.email }}</p>
+        <p class="small text-muted mb-0">Role: {{ user.get_role_display }}</p>
+      </div>
+    </div>
+    <a class="btn btn-outline-primary" href="{% url 'accounts:profile_edit' %}">Edit profile</a>
+  </div>
+</section>
+
+<section class="surface-card p-3 mb-4">
+  <h2 class="h5 display-font">About</h2>
+  {% if user.bio %}
+    <p class="mb-0">{{ user.bio|linebreaksbr }}</p>
+  {% else %}
+    <p class="text-muted mb-0">No bio added yet.</p>
+  {% endif %}
+</section>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="surface-card p-3">
+      <h2 class="h5 display-font">Liked posts</h2>
+      <ul class="list-unstyled mb-0">
+        {% for like in liked_posts %}
+          <li class="mb-2"><a href="{% url 'publishing:detail' like.post.slug %}">{{ like.post.title }}</a></li>
+        {% empty %}
+          <li class="text-muted">No liked posts yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="surface-card p-3">
+      <h2 class="h5 display-font">Your comments</h2>
+      <ul class="list-unstyled mb-0">
+        {% for comment in comments %}
+          <li class="mb-2">
+            <a href="{% url 'publishing:detail' comment.post.slug %}">{{ comment.post.title }}</a>
+            <small class="text-muted">({{ comment.get_status_display }})</small>
+          </li>
+        {% empty %}
+          <li class="text-muted">No comments yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

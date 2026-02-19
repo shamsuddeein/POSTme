@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Articles | {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<section class="mb-4">
+  <h1 class="h3 display-font">All articles</h1>
+  <p class="text-muted">Browse the latest published content.</p>
+</section>
+
+<div class="row g-3">
+  {% for post in posts %}
+    <div class="col-md-6 col-xl-4">{% include 'includes/post_card.html' %}</div>
+  {% empty %}
+    <p>No posts available.</p>
+  {% endfor %}
+</div>
+
+{% include 'includes/pagination.html' %}
+{% endblock %}

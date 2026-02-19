@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row g-4 dashboard-layout">
+  <aside class="col-xl-3 col-xxl-2">
+    <div class="dashboard-sidebar surface-card p-3 position-sticky" style="top: 90px;">
+      <h2 class="h6 dashboard-nav-title mb-2">Dashboard</h2>
+      <a class="btn btn-primary btn-sm w-100 dashboard-quick-btn" href="{% url 'dashboard:post_create' %}">New post</a>
+
+      <a class="dashboard-link {% if request.resolver_match.url_name == 'overview' %}active{% endif %}" href="{% url 'dashboard:overview' %}">
+        Overview
+      </a>
+      <a class="dashboard-link {% if 'post_' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'dashboard:post_list' %}">
+        Content
+      </a>
+      {% if user.role == 'owner' or user.role == 'editor' %}
+        <a class="dashboard-link {% if request.resolver_match.url_name == 'taxonomy' %}active{% endif %}" href="{% url 'dashboard:taxonomy' %}">
+          Categories & tags
+        </a>
+      {% endif %}
+      {% if user.role == 'owner' or user.role == 'moderator' %}
+        <a class="dashboard-link {% if request.resolver_match.url_name == 'moderation' %}active{% endif %}" href="{% url 'dashboard:moderation' %}">
+          Moderation
+        </a>
+      {% endif %}
+      {% if user.role == 'owner' %}
+        <a class="dashboard-link {% if request.resolver_match.url_name == 'site_settings' %}active{% endif %}" href="{% url 'dashboard:site_settings' %}">
+          Site settings
+        </a>
+      {% endif %}
+    </div>
+  </aside>
+  <section class="col-xl-9 col-xxl-10 dashboard-main">
+    {% block dashboard_content %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Moderation Queue | {{ site_settings.site_name }}{% endblock %}
+
+{% block dashboard_content %}
+<h1 class="h3 display-font mb-3">Moderation queue</h1>
+
+<div class="surface-card p-3">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Author</th>
+          <th>Comment</th>
+          <th>Post</th>
+          <th>Flag</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for comment in comments %}
+          <tr>
+            <td>{{ comment.user.username }}</td>
+            <td>{{ comment.body|truncatechars:120 }}</td>
+            <td><a href="{% url 'publishing:detail' comment.post.slug %}" target="_blank" rel="noopener">{{ comment.post.title }}</a></td>
+            <td>
+              {% if comment.is_flagged %}
+                <span class="badge text-bg-warning">{{ comment.flag_reason|default:'flagged' }}</span>
+              {% else %}
+                <span class="text-muted">-</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="d-flex gap-1 flex-wrap">
+                <form method="post" action="{% url 'dashboard:moderation_action' comment.id %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="approve">
+                  <button class="btn btn-sm btn-outline-success" type="submit">Approve</button>
+                </form>
+                <form method="post" action="{% url 'dashboard:moderation_action' comment.id %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="hide">
+                  <button class="btn btn-sm btn-outline-warning" type="submit">Hide</button>
+                </form>
+                <form method="post" action="{% url 'dashboard:moderation_action' comment.id %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="delete">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                </form>
+                <form method="post" action="{% url 'dashboard:ban_user' comment.user.id %}">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-danger" type="submit">Ban user</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">No pending or flagged comments.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include 'includes/pagination.html' %}
+{% endblock %}

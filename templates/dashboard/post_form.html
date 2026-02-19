@@ -1,0 +1,113 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}{% if is_create %}Create{% else %}Edit{% endif %} Post | {{ site_settings.site_name }}{% endblock %}
+
+{% block dashboard_content %}
+<h1 class="h3 display-font mb-3">{% if is_create %}Create post{% else %}Edit post{% endif %}</h1>
+
+<div class="surface-card p-3">
+  {% if form.errors or attachment_form.errors %}
+    <div class="alert alert-danger" role="alert">
+      <p class="mb-2"><strong>Could not save post.</strong> Please fix these errors:</p>
+      <ul class="mb-0">
+        {% for error in form.non_field_errors %}
+          <li>{{ error }}</li>
+        {% endfor %}
+        {% for field in form %}
+          {% for error in field.errors %}
+            <li>{{ field.label }}: {{ error }}</li>
+          {% endfor %}
+        {% endfor %}
+        {% for field in attachment_form %}
+          {% for error in field.errors %}
+            <li>{{ field.label }}: {{ error }}</li>
+          {% endfor %}
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {{ form.client_timezone }}
+
+    <div class="row g-3">
+      <div class="col-md-8">
+        <label class="form-label">Title</label>
+        {{ form.title }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Slug</label>
+        {{ form.slug }}
+      </div>
+      <div class="col-12">
+        <label class="form-label">Summary</label>
+        {{ form.summary }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Posting method</label>
+        {{ form.content_mode }}
+        <div class="form-text" data-content-mode-help>
+          Use Markdown mode for manual writing, or document mode to generate article text from PDF/DOCX.
+        </div>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Body (Markdown)</label>
+        {{ form.body_markdown }}
+        <div class="form-text">Ignored in document mode.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Categories</label>
+        {{ form.categories }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Tags</label>
+        {{ form.tags }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Status</label>
+        {{ form.status }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Publish at</label>
+        {{ form.schedule_publish_at }}
+        <div class="form-text">Interpreted in your browser local time zone.</div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Cover image</label>
+        {{ form.cover_image }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Attachment (PDF/DOCX)</label>
+        {{ attachment_form.file }}
+        <div class="form-text">Required for document mode on new posts.</div>
+      </div>
+      <div class="col-md-6 d-flex align-items-end">
+        <div class="form-check">
+          {{ form.is_featured }}
+          <label class="form-check-label" for="{{ form.is_featured.id_for_label }}">Feature on homepage</label>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary mt-3" type="submit">Save post</button>
+  </form>
+
+  {% if attachments %}
+    <hr>
+    <h2 class="h6">Existing attachments</h2>
+    <ul class="list-group">
+      {% for attachment in attachments %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <a href="{{ attachment.file.url }}" target="_blank" rel="noopener">{{ attachment.file.name }}</a>
+          <form method="post" action="{% url 'dashboard:attachment_delete' attachment.id %}">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>
+{% endblock %}
