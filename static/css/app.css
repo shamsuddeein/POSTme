@@ -281,6 +281,59 @@ h6,
   margin-top: 0.32rem;
 }
 
+.reader-controls {
+  border: 1px solid color-mix(in srgb, var(--brand-primary) 28%, #cbd5e1);
+}
+
+.reader-control-group {
+  flex-shrink: 0;
+}
+
+.reader-control-select {
+  min-width: 170px;
+}
+
+.reader-status {
+  flex: 1 1 260px;
+  min-width: 220px;
+}
+
+.reader-controls [data-reader-status] {
+  font-weight: 600;
+}
+
+.reader-step {
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.reader-step-active {
+  background: color-mix(in srgb, var(--brand-primary) 10%, transparent);
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--brand-primary) 76%, #1d4ed8);
+  scroll-margin-top: 108px;
+  border-radius: 0.3rem;
+}
+
+:root[data-theme="dark"] .reader-step-active {
+  background: color-mix(in srgb, var(--brand-primary) 18%, #0f172a);
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--brand-primary) 72%, #93c5fd);
+}
+
+.reader-sentence {
+  border-radius: 0.3rem;
+  padding: 0 0.08rem;
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.reader-sentence-active {
+  background: color-mix(in srgb, var(--brand-primary) 34%, #fff2a8);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand-primary) 42%, #93c5fd);
+}
+
+:root[data-theme="dark"] .reader-sentence-active {
+  background: color-mix(in srgb, var(--brand-primary) 40%, #1e293b);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand-primary) 54%, #93c5fd);
+}
+
 .comment-thread .comment-box {
   border-left: 3px solid color-mix(in srgb, var(--brand-primary) 35%, #dbeafe);
   padding-left: 1rem;
@@ -851,5 +904,14 @@ h6,
 
   .site-preview-card {
     position: static !important;
+  }
+
+  .reader-control-select {
+    min-width: 128px;
+  }
+
+  .reader-status {
+    flex-basis: 100%;
+    min-width: 0;
   }
 }

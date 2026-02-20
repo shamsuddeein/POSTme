@@ -175,6 +175,95 @@ class PostFormTimezoneTests(TestCase):
         self.assertIn("<li>", html)
         self.assertIn("user authentication", html)
 
+    def test_plain_text_to_markdown_drops_orphan_list_markers(self):
+        raw = (
+            "Chapter 2: Computer Hardware\n"
+            "Basic Functions of a Computer System\n"
+            "-\n"
+            "1.\n"
+            "2.\n"
+            "Input - Accepting data\n"
+            "-\n"
+            "Storage - Saving data and results\n"
+        )
+        markdown = plain_text_to_markdown(raw)
+
+        self.assertNotIn("\n-\n", markdown)
+        self.assertNotIn("\n1.\n", markdown)
+        self.assertNotIn("\n2.\n", markdown)
+        self.assertIn("Input - Accepting data", markdown)
+        self.assertIn("Storage - Saving data and results", markdown)
+
+    def test_plain_text_to_markdown_detects_longer_title_case_headings(self):
+        raw = (
+            "Chapter 2: Computer Hardware\n"
+            "Basic Functions of a Computer System\n"
+            "Input and output are key operations in every machine.\n"
+        )
+        markdown = plain_text_to_markdown(raw)
+        self.assertIn("## Basic Functions of a Computer System", markdown)
+
+    def test_plain_text_to_markdown_pairs_split_unicode_bullets_with_following_lines(self):
+        raw = (
+            "Chapter 3: Architecture\n"
+            "Main Components\n"
+            "•\n"
+            "Input Devices\n"
+            "•\n"
+            "Output Devices\n"
+            "Page 7 of 19\n"
+            "COMPUTER ARCHITECTURE (NCC 315 & AIT 311)\n"
+        )
+
+        markdown = plain_text_to_markdown(raw)
+        self.assertIn("- Input Devices", markdown)
+        self.assertIn("- Output Devices", markdown)
+        self.assertNotIn("## Input Devices", markdown)
+        self.assertNotIn("## Output Devices", markdown)
+        self.assertNotIn("Page 7 of 19", markdown)
+        self.assertNotIn("COMPUTER ARCHITECTURE (NCC 315 & AIT 311)", markdown)
+
+    def test_plain_text_to_markdown_expands_multiple_split_bullet_markers(self):
+        raw = (
+            "Chapter 3: Architecture\n"
+            "Main Components\n"
+            "•\n"
+            "•\n"
+            "•\n"
+            "\n"
+            "CPU\n"
+            "Low cost of implementation\n"
+            "Flexible for general-purpose computing\n"
+            "Limitations\n"
+        )
+
+        markdown = plain_text_to_markdown(raw)
+        self.assertIn("- CPU", markdown)
+        self.assertIn("- Low cost of implementation", markdown)
+        self.assertIn("- Flexible for general-purpose computing", markdown)
+        self.assertNotIn("## CPU", markdown)
+
+    def test_plain_text_to_markdown_converts_summary_levels_grid_to_table(self):
+        raw = (
+            "Chapter 4: Levels\n"
+            "Summary of Levels\n"
+            "Level\n"
+            "Application\n"
+            "Programming\n"
+            "ISA\n"
+            "Description\n"
+            "End-user programs\n"
+            "High-level languages\n"
+            "Machine instructions\n"
+        )
+
+        markdown = plain_text_to_markdown(raw)
+        self.assertIn("| Level | Description |", markdown)
+        self.assertIn("| Application | End-user programs |", markdown)
+        self.assertIn("| Programming | High-level languages |", markdown)
+        self.assertIn("| ISA | Machine instructions |", markdown)
+        self.assertNotIn("## Application", markdown)
+
     @staticmethod
     def _build_minimal_docx_bytes(text: str) -> bytes:
         """Build a tiny valid DOCX payload for parser regression tests."""

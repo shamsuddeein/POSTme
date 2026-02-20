@@ -27,6 +27,10 @@ UNICODE_BULLET_RE = re.compile(r"^[•‣◦▪●]\s*")
 TOC_ENTRY_RE = re.compile(r"^(.+?)\s+(\d+)$")
 MARKDOWN_HEADING_RE = re.compile(r"^\s{0,3}#{1,6}\s+(.+?)\s*$")
 SHELL_PROMPT_RE = re.compile(r"^((windows|macos)\s+)?\$\s+", re.IGNORECASE)
+DANGLING_MARKER_RE = re.compile(r"^[-–—*•·]+$")
+ORPHAN_LIST_MARKER_RE = re.compile(r"^(\d+[\.\)]?|[ivxlcdm]+[\.\)])$", re.IGNORECASE)
+PAGE_COUNTER_RE = re.compile(r"^page\s+\d+\s+of\s+\d+$", re.IGNORECASE)
+RUNNING_HEADER_RE = re.compile(r"^[A-Z0-9&(),.\- ]{18,}$")
 
 DOCUMENT_READER_TARGET_WORDS = 650
 DOCUMENT_READER_MIN_WORDS = 320
@@ -139,6 +143,7 @@ def plain_text_to_markdown(text: str) -> str:
     in_toc = False
     code_lines: list[str] = []
     marker_code_mode = False
+    pending_bullet_markers = 0
     has_chapters = any(CHAPTER_RE.match(line) for line in lines if line)
     chapter_started = not has_chapters
 
@@ -164,14 +169,28 @@ def plain_text_to_markdown(text: str) -> str:
             else:
                 continue
 
+        if UNICODE_BULLET_RE.match(line):
+            flush_paragraph()
+            normalized_line = _normalize_list_line(line)
+            if normalized_line:
+                output.append(normalized_line)
+            else:
+                pending_bullet_markers += 1
+            continue
+
         if _is_noise_line(line):
             continue
 
         if not line:
+            if pending_bullet_markers:
+                # OCR/PDF extracts often put a blank line between bullet symbol and item text.
+                # Keep the pending marker so the next text line becomes a list item.
+                continue
             if in_toc:
                 in_toc = False
             if marker_code_mode:
                 marker_code_mode = False
+            pending_bullet_markers = 0
             flush_code_block()
             flush_paragraph()
             continue
@@ -205,6 +224,13 @@ def plain_text_to_markdown(text: str) -> str:
                 code_lines.append(line)
                 continue
 
+        if pending_bullet_markers:
+            if not _is_noise_line(line):
+                flush_paragraph()
+                output.append(f"- {line}")
+                pending_bullet_markers = max(0, pending_bullet_markers - 1)
+                continue
+
         if _looks_like_code_line(line):
             flush_paragraph()
             code_lines.append(line)
@@ -220,12 +246,9 @@ def plain_text_to_markdown(text: str) -> str:
 
         if LIST_RE.match(line):
             flush_paragraph()
-            output.append(_normalize_list_line(line))
-            continue
-
-        if UNICODE_BULLET_RE.match(line):
-            flush_paragraph()
-            output.append(_normalize_list_line(line))
+            normalized_line = _normalize_list_line(line)
+            if normalized_line:
+                output.append(normalized_line)
             continue
 
         if not paragraph:
@@ -245,6 +268,7 @@ def plain_text_to_markdown(text: str) -> str:
     flush_paragraph()
     cleaned = _dedupe_adjacent_lines(output)
     cleaned = _trim_leading_outline(cleaned)
+    cleaned = _normalize_summary_level_table(cleaned)
     return "\n\n".join(cleaned)
 
 
@@ -252,7 +276,13 @@ def _is_noise_line(line: str) -> bool:
     """Identify low-value artifacts from PDF extraction."""
     if not line:
         return False
+    if PAGE_COUNTER_RE.fullmatch(line):
+        return True
     if re.fullmatch(r"\d+", line):
+        return True
+    if DANGLING_MARKER_RE.fullmatch(line):
+        return True
+    if ORPHAN_LIST_MARKER_RE.fullmatch(line):
         return True
     if line.upper() == "CONTENTS":
         return False
@@ -265,9 +295,13 @@ def _is_noise_line(line: str) -> bool:
     lowered = line.lower()
     if any(snippet in lowered for snippet in marketing_snippets):
         return True
-    # Repeated running footer/header tokens are usually all caps and short.
-    if line.isupper() and len(line.split()) <= 3 and len(line) <= 20:
+    # Repeated running footer/header tokens are usually all caps, short, and multi-word.
+    if line.isupper() and 2 <= len(line.split()) <= 3 and len(line) <= 20:
         return True
+    if RUNNING_HEADER_RE.fullmatch(line):
+        words = line.split()
+        if len(words) <= 9 and any(char.isdigit() for char in line):
+            return True
     return False
 
 
@@ -296,12 +330,18 @@ def _looks_like_heading(line: str) -> bool:
     if line.endswith((".", "?", "!")):
         return False
     words = line.split()
-    if len(words) > 4:
+    if len(words) > 8:
         return False
     if any(token in line for token in ("$", "/", "\\", "==", "{", "}")):
         return False
-    if words and all(word[:1].isupper() or word.lower() in {"and", "of", "for", "to", "vs"} for word in words):
-        return True
+    if words:
+        title_case_words = sum(
+            1
+            for word in words
+            if word[:1].isupper() or word.lower() in {"and", "of", "for", "to", "vs", "a", "an", "the", "in", "on"}
+        )
+        if title_case_words / len(words) >= 0.7:
+            return True
     return False
 
 
@@ -358,6 +398,68 @@ def _trim_leading_outline(blocks: list[str]) -> list[str]:
     return blocks[start_index:]
 
 
+def _normalize_summary_level_table(blocks: list[str]) -> list[str]:
+    """Convert extracted 'Summary of Levels' heading grids into markdown tables."""
+    if not blocks:
+        return blocks
+
+    normalized: list[str] = []
+    index = 0
+
+    while index < len(blocks):
+        block = blocks[index]
+        heading_text = _heading_text(block)
+        if heading_text and heading_text.lower() == "summary of levels":
+            normalized.append(block)
+            index += 1
+
+            heading_run: list[str] = []
+            while index < len(blocks):
+                candidate_heading = _heading_text(blocks[index])
+                if not candidate_heading:
+                    break
+                heading_run.append(candidate_heading)
+                index += 1
+
+            level_header_idx = next((i for i, value in enumerate(heading_run) if value.lower() == "level"), -1)
+            description_header_idx = next((i for i, value in enumerate(heading_run) if value.lower() == "description"), -1)
+            labels: list[str] = []
+            if (
+                level_header_idx >= 0
+                and description_header_idx > level_header_idx
+                and description_header_idx - level_header_idx > 1
+            ):
+                labels = heading_run[level_header_idx + 1:description_header_idx]
+
+            descriptions: list[str] = []
+            if labels:
+                while index < len(blocks) and len(descriptions) < len(labels):
+                    if _heading_text(blocks[index]):
+                        break
+                    descriptions.append(blocks[index].strip())
+                    index += 1
+
+                table_lines = [
+                    "| Level | Description |",
+                    "| --- | --- |",
+                ]
+                for row_index, label in enumerate(labels):
+                    description = descriptions[row_index] if row_index < len(descriptions) else ""
+                    table_lines.append(f"| {label} | {description} |")
+                normalized.append("\n".join(table_lines))
+                continue
+
+            # Fallback when pattern is not complete: keep original heading run.
+            for heading in heading_run:
+                normalized.append(f"## {heading}")
+            continue
+
+        normalized.append(block)
+        index += 1
+
+    return normalized
+
+
 def _looks_like_code_line(line: str) -> bool:
     """Detect whether a single extracted line is likely code/shell text."""
     if not line:
@@ -389,16 +491,29 @@ def _looks_like_code_line(line: str) -> bool:
 def _normalize_list_line(line: str) -> str:
     """Normalize extracted list markers into valid markdown list syntax."""
     stripped = line.strip()
+    if not stripped:
+        return ""
+    if DANGLING_MARKER_RE.fullmatch(stripped):
+        return ""
+    if ORPHAN_LIST_MARKER_RE.fullmatch(stripped):
+        return ""
 
     # Convert unicode bullet styles into markdown unordered lists.
     if UNICODE_BULLET_RE.match(stripped):
         item_text = UNICODE_BULLET_RE.sub("", stripped).strip()
-        return f"- {item_text}" if item_text else "-"
+        return f"- {item_text}" if item_text else ""
+
+    # Convert "- item" / "* item" into markdown "- item".
+    unordered = re.match(r"^[-*]\s*(.+)$", stripped)
+    if unordered:
+        item_text = unordered.group(1).strip()
+        return f"- {item_text}" if item_text else ""
 
     # Convert "1) Item" into markdown "1. Item".
-    ordered = re.match(r"^(\d+)\)\s+(.+)$", stripped)
+    ordered = re.match(r"^(\d+)[\.\)]\s*(.+)$", stripped)
     if ordered:
-        return f"{ordered.group(1)}. {ordered.group(2).strip()}"
+        item_text = ordered.group(2).strip()
+        return f"{ordered.group(1)}. {item_text}" if item_text else ""
 
     return stripped
 
@@ -415,6 +530,13 @@ def _guess_code_fence(lines: list[str]) -> str:
 
 def _is_markdown_heading_block(block: str) -> bool:
     return bool(re.match(r"^\s{0,3}#{1,6}\s+", block))
+
+
+def _heading_text(block: str) -> str | None:
+    match = MARKDOWN_HEADING_RE.match(block)
+    if not match:
+        return None
+    return match.group(1).strip()
 
 
 def _is_markdown_code_block(block: str) -> bool:
