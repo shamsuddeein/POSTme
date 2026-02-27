@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Terms of Service | {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<section class="policy-shell surface-card p-4 p-md-5">
+  <p class="policy-kicker mb-2">Legal</p>
+  <h1 class="display-font mb-3">Terms of Service</h1>
+  <p class="text-muted mb-4">
+    By accessing or using {{ site_settings.site_name }}, you agree to these terms.
+    If you do not agree, do not use the platform.
+  </p>
+
+  <div class="policy-section mb-4">
+    <h2 class="h5 display-font mb-2">1. Account responsibilities</h2>
+    <ul class="policy-list mb-0">
+      <li>You are responsible for account activity and keeping credentials secure.</li>
+      <li>You must provide accurate account details and keep them updated.</li>
+      <li>You must not share or sell account access.</li>
+    </ul>
+  </div>
+
+  <div class="policy-section mb-4">
+    <h2 class="h5 display-font mb-2">2. Content ownership and license</h2>
+    <ul class="policy-list mb-0">
+      <li>You retain ownership of content you submit.</li>
+      <li>You grant the platform permission to store, display, and distribute submitted content.</li>
+      <li>You confirm your content does not violate third-party rights.</li>
+    </ul>
+  </div>
+
+  <div class="policy-section mb-4">
+    <h2 class="h5 display-font mb-2">3. Prohibited activity</h2>
+    <ul class="policy-list mb-0">
+      <li>Illegal activity, abuse, spam, and security attacks are prohibited.</li>
+      <li>Attempts to bypass moderation, authorization, or system controls are prohibited.</li>
+      <li>Automated scraping or disruptive bot usage is prohibited without permission.</li>
+    </ul>
+  </div>
+
+  <div class="policy-section mb-4">
+    <h2 class="h5 display-font mb-2">4. Enforcement and termination</h2>
+    <ul class="policy-list mb-0">
+      <li>We may remove content or suspend accounts that violate these terms.</li>
+      <li>Severe violations may result in immediate termination.</li>
+      <li>We may update these terms, and continued use means acceptance of updates.</li>
+    </ul>
+  </div>
+
+  <p class="policy-meta mb-0">Last updated: {% now "F j, Y" %}</p>
+</section>
+{% endblock %}

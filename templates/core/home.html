@@ -20,7 +20,30 @@
   </div>
 </section>
 
-{% if featured_posts %}
+{% if user.is_authenticated %}
+<section class="home-section mb-5">
+  <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+    <div>
+      <h2 class="h3 mb-1 display-font home-section-title">Continue reading</h2>
+      <p class="text-muted mb-0">Pick up where you left off from your saved posts.</p>
+    </div>
+  </div>
+  <div class="row g-4">
+    {% for post in continue_reading_posts %}
+      <div class="col-md-6 col-xl-4">{% include 'includes/post_card.html' with card_variant='continue' %}</div>
+    {% empty %}
+      <div class="col-12">
+        <div class="surface-card empty-state-card p-4">
+          <h3 class="h5 display-font mb-2">Nothing saved yet</h3>
+          <p class="text-muted mb-3">Open any article and press <strong>Save</strong> to build your continue-reading list.</p>
+          <a class="btn btn-primary btn-sm" href="{% url 'publishing:list' %}">Browse articles</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
 <section class="home-section mb-5">
   <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
     <div>
@@ -31,10 +54,21 @@
   <div class="row g-4">
     {% for post in featured_posts %}
       <div class="col-md-6 col-xl-4">{% include 'includes/post_card.html' with card_variant='featured' %}</div>
+    {% empty %}
+      <div class="col-12">
+        <div class="surface-card empty-state-card p-4">
+          <h3 class="h5 display-font mb-2">Featured shelf is empty</h3>
+          <p class="text-muted mb-3">New highlights appear here when posts are marked as featured.</p>
+          {% if user.is_authenticated and user.can_access_dashboard %}
+            <a class="btn btn-primary btn-sm" href="{% url 'dashboard:post_list' %}">Manage posts</a>
+          {% else %}
+            <a class="btn btn-primary btn-sm" href="{% url 'publishing:list' %}">Explore latest posts</a>
+          {% endif %}
+        </div>
+      </div>
     {% endfor %}
   </div>
 </section>
-{% endif %}
 
 <div class="row g-4">
   <div class="col-lg-8">
@@ -44,7 +78,13 @@
       {% for post in latest_posts %}
         <div class="col-md-6">{% include 'includes/post_card.html' with card_variant='latest' %}</div>
       {% empty %}
-        <p>No posts published yet.</p>
+        <div class="col-12">
+          <div class="surface-card empty-state-card p-4">
+            <h3 class="h5 display-font mb-2">No posts published yet</h3>
+            <p class="text-muted mb-3">Check back soon for new stories from the community.</p>
+            <a class="btn btn-primary btn-sm" href="{% url 'core:search' %}?q=">Search all posts</a>
+          </div>
+        </div>
       {% endfor %}
     </div>
     {% include 'includes/pagination.html' %}

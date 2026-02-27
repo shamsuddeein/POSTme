@@ -11,7 +11,13 @@
   {% for post in posts %}
     <div class="col-md-6 col-xl-4">{% include 'includes/post_card.html' %}</div>
   {% empty %}
-    <p>No posts with this tag yet.</p>
+    <div class="col-12">
+      <div class="surface-card empty-state-card p-4">
+        <h2 class="h5 display-font mb-2">No posts with this tag yet</h2>
+        <p class="text-muted mb-3">Try another tag or search for related topics.</p>
+        <a class="btn btn-primary btn-sm" href="{% url 'core:search' %}?q={{ tag.name }}">Search similar posts</a>
+      </div>
+    </div>
   {% endfor %}
 </div>
 

@@ -16,7 +16,7 @@ from core.models import AuditLog
 from publishing.models import Post
 
 from .forms import CommentForm, contains_profanity, count_links
-from .models import Comment, Like
+from .models import Bookmark, Comment, Like
 
 
 def _is_ajax(request: HttpRequest) -> bool:
@@ -42,6 +42,26 @@ def toggle_like(request: HttpRequest, slug: str) -> HttpResponse:
         return JsonResponse({"liked": liked, "total_likes": total_likes})
 
     messages.success(request, "Post liked." if liked else "Like removed.")
+    return redirect("publishing:detail", slug=post.slug)
+
+
+@login_required
+@require_POST
+def toggle_bookmark(request: HttpRequest, slug: str) -> HttpResponse:
+    """Toggle bookmark state for a post so users can continue reading later."""
+    post = get_object_or_404(Post.objects.published(), slug=slug)
+    bookmark, created = Bookmark.objects.get_or_create(user=request.user, post=post)
+
+    if created:
+        bookmarked = True
+    else:
+        bookmark.delete()
+        bookmarked = False
+
+    if _is_ajax(request):
+        return JsonResponse({"bookmarked": bookmarked})
+
+    messages.success(request, "Saved to bookmarks." if bookmarked else "Removed from bookmarks.")
     return redirect("publishing:detail", slug=post.slug)
 
 

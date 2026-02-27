@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Contact | {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<section class="policy-shell surface-card p-4 p-md-5">
+  <p class="policy-kicker mb-2">Support</p>
+  <h1 class="display-font mb-3">Contact</h1>
+  <p class="text-muted mb-4">
+    Need help with account access, moderation questions, or content issues? Use the channels below.
+  </p>
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="policy-section h-100">
+        <h2 class="h5 display-font mb-2">General support</h2>
+        <ul class="policy-list mb-0">
+          <li>Email: <a href="mailto:support@example.com">support@example.com</a></li>
+          <li>Response target: within 1-2 business days.</li>
+          <li>Include your username and issue details for faster support.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="policy-section h-100">
+        <h2 class="h5 display-font mb-2">Policy & moderation</h2>
+        <ul class="policy-list mb-0">
+          <li>Email: <a href="mailto:moderation@example.com">moderation@example.com</a></li>
+          <li>Use this for abuse reports and rule violation appeals.</li>
+          <li>Reference post URLs or screenshots when reporting incidents.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

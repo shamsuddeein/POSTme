@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Cookie Policy | {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<section class="policy-shell surface-card p-4 p-md-5">
+  <p class="policy-kicker mb-2">Legal</p>
+  <h1 class="display-font mb-3">Cookie Policy</h1>
+  <p class="text-muted mb-4">
+    This page explains how {{ site_settings.site_name }} uses cookies and similar technologies.
+  </p>
+
+  <div class="policy-section mb-4">
+    <h2 class="h5 display-font mb-2">Essential cookies</h2>
+    <ul class="policy-list mb-0">
+      <li>Authentication and session management.</li>
+      <li>Security functions such as CSRF protection.</li>
+      <li>Core site functionality and request integrity.</li>
+    </ul>
+  </div>
+
+  <div class="policy-section mb-4">
+    <h2 class="h5 display-font mb-2">Preference cookies</h2>
+    <ul class="policy-list mb-0">
+      <li>Remembering display and usability preferences where applicable.</li>
+      <li>Improving reader experience across visits.</li>
+    </ul>
+  </div>
+
+  <div class="policy-section mb-4">
+    <h2 class="h5 display-font mb-2">How to manage cookies</h2>
+    <ul class="policy-list mb-0">
+      <li>Most browsers allow you to block or delete cookies in settings.</li>
+      <li>Disabling essential cookies may break login and publishing workflows.</li>
+      <li>For account support, use the Contact page.</li>
+    </ul>
+  </div>
+
+  <p class="policy-meta mb-0">Last updated: {% now "F j, Y" %}</p>
+</section>
+{% endblock %}

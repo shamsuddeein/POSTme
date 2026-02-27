@@ -18,7 +18,7 @@
 }
 
 body {
-  font-family: "Source Sans 3", "Segoe UI", sans-serif;
+  font-family: "Manrope", "Segoe UI", sans-serif;
   color: var(--text-main);
   font-size: 1.02rem;
   background: radial-gradient(circle at top left, rgba(13, 110, 253, 0.08), transparent 45%), var(--bg-surface);
@@ -38,7 +38,7 @@ h4,
 h5,
 h6,
 .display-font {
-  font-family: "Merriweather", "Georgia", serif;
+  font-family: "Sora", "Segoe UI", sans-serif;
 }
 
 .navbar.sticky-top {
@@ -354,7 +354,7 @@ h6,
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: "Merriweather", "Georgia", serif;
+  font-family: "Sora", "Segoe UI", sans-serif;
   font-size: 2rem;
   font-weight: 700;
   color: #fff;
@@ -913,5 +913,337 @@ h6,
   .reader-status {
     flex-basis: 100%;
     min-width: 0;
+  }
+}
+
+/* Modern UI/UX visual layer (non-structural overrides). */
+:root {
+  --bg-surface: #eef2f8;
+  --bg-card: rgba(255, 255, 255, 0.84);
+  --text-main: #12243a;
+  --text-muted: #5a6b80;
+  --surface-border: rgba(15, 23, 42, 0.12);
+  --shadow-soft: 0 18px 42px rgba(15, 23, 42, 0.1);
+  --radius-card: 1.15rem;
+}
+
+:root[data-theme="dark"] {
+  --bg-surface: #081220;
+  --bg-card: rgba(14, 24, 39, 0.84);
+  --text-main: #e8f0ff;
+  --text-muted: #9cb0cb;
+  --surface-border: rgba(148, 163, 184, 0.26);
+  --shadow-soft: 0 20px 44px rgba(2, 6, 23, 0.62);
+}
+
+body {
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  letter-spacing: -0.01em;
+  position: relative;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at -10% -16%, color-mix(in srgb, var(--brand-primary) 20%, transparent), transparent 42%),
+    radial-gradient(circle at 106% -12%, color-mix(in srgb, var(--brand-primary) 12%, #c7d2fe), transparent 46%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-surface) 82%, white), var(--bg-surface) 66%);
+}
+
+:root[data-theme="dark"] body {
+  background:
+    radial-gradient(circle at -10% -16%, color-mix(in srgb, var(--brand-primary) 24%, transparent), transparent 46%),
+    radial-gradient(circle at 108% -12%, color-mix(in srgb, var(--brand-primary) 10%, #0b1220), transparent 52%),
+    linear-gradient(180deg, #081423, var(--bg-surface) 64%);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.display-font {
+  font-family: "Sora", "Segoe UI", sans-serif;
+  letter-spacing: -0.018em;
+}
+
+main.container > * {
+  animation: section-rise 340ms ease both;
+}
+
+main.container > *:nth-child(2) {
+  animation-delay: 70ms;
+}
+
+main.container > *:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+@keyframes section-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.navbar.sticky-top {
+  border-bottom: 1px solid color-mix(in srgb, var(--surface-border) 84%, transparent) !important;
+  background: color-mix(in srgb, var(--bg-card) 88%, #ffffff) !important;
+  backdrop-filter: blur(14px);
+}
+
+:root[data-theme="dark"] .navbar.sticky-top {
+  background: color-mix(in srgb, var(--bg-card) 94%, #0b1220) !important;
+}
+
+.navbar .container {
+  min-height: 74px;
+}
+
+.navbar .navbar-brand {
+  font-size: clamp(1.55rem, 2.2vw, 1.9rem);
+}
+
+.navbar .nav-link {
+  border-radius: 999px;
+  padding: 0.4rem 0.82rem;
+  color: color-mix(in srgb, var(--text-main) 80%, transparent);
+  transition: background-color 170ms ease, color 170ms ease;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link:focus {
+  background: color-mix(in srgb, var(--brand-primary) 15%, transparent);
+  color: var(--text-main);
+}
+
+.navbar .form-control {
+  min-width: min(36vw, 340px);
+  border-radius: 0.82rem;
+  background: color-mix(in srgb, var(--bg-card) 86%, #ffffff);
+}
+
+.surface-card {
+  border: 1px solid color-mix(in srgb, var(--surface-border) 88%, transparent);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(9px);
+}
+
+.hero-section {
+  border: 1px solid color-mix(in srgb, var(--brand-primary) 22%, #cbd5e1);
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(circle at 88% 10%, color-mix(in srgb, var(--brand-primary) 18%, transparent), transparent 40%),
+    linear-gradient(130deg, color-mix(in srgb, var(--brand-primary) 12%, #ffffff), color-mix(in srgb, var(--bg-card) 88%, #ffffff));
+}
+
+:root[data-theme="dark"] .hero-section {
+  border-color: color-mix(in srgb, var(--brand-primary) 36%, #334155);
+  background:
+    radial-gradient(circle at 90% 0%, color-mix(in srgb, var(--brand-primary) 24%, transparent), transparent 44%),
+    linear-gradient(130deg, color-mix(in srgb, var(--brand-primary) 10%, #0b1220), color-mix(in srgb, var(--bg-card) 92%, #0b1220));
+}
+
+.post-card {
+  border: 1px solid color-mix(in srgb, var(--surface-border) 90%, transparent);
+  border-radius: 1.2rem;
+  overflow: hidden;
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.post-card:hover,
+.post-card:focus-within {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--brand-primary) 34%, #cbd5e1);
+  box-shadow: 0 24px 40px rgba(15, 23, 42, 0.12);
+}
+
+.post-card-image {
+  transition: transform 300ms ease;
+}
+
+.post-card:hover .post-card-image,
+.post-card:focus-within .post-card-image {
+  transform: scale(1.03);
+}
+
+.btn {
+  border-radius: 0.82rem;
+  font-weight: 700;
+  transition: transform 140ms ease, box-shadow 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.btn:hover,
+.btn:focus-visible {
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background-image: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--brand-primary) 88%, #2563eb),
+    color-mix(in srgb, var(--brand-primary) 66%, #0ea5e9)
+  );
+  border-color: color-mix(in srgb, var(--brand-primary) 70%, #1d4ed8);
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--brand-primary) 28%, transparent);
+}
+
+.btn-outline-primary {
+  border-color: color-mix(in srgb, var(--brand-primary) 56%, #94a3b8);
+  color: color-mix(in srgb, var(--brand-primary) 84%, #0f172a);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus-visible {
+  background: color-mix(in srgb, var(--brand-primary) 14%, transparent);
+  border-color: color-mix(in srgb, var(--brand-primary) 70%, #64748b);
+}
+
+.form-control,
+.form-select {
+  border-radius: 0.82rem;
+  border-color: color-mix(in srgb, var(--surface-border) 82%, transparent);
+  background: color-mix(in srgb, var(--bg-card) 86%, #ffffff);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: color-mix(in srgb, var(--brand-primary) 56%, #93c5fd);
+  box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--brand-primary) 18%, transparent);
+}
+
+footer {
+  border-top: 1px solid color-mix(in srgb, var(--surface-border) 78%, transparent) !important;
+  background: color-mix(in srgb, var(--bg-card) 58%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+@media (max-width: 991px) {
+  .navbar .container {
+    min-height: 66px;
+  }
+
+  .navbar .form-control {
+    min-width: 0;
+  }
+
+  .hero-section {
+    border-radius: 1.15rem;
+  }
+
+  .post-card:hover,
+  .post-card:focus-within,
+  .btn:hover,
+  .btn:focus-visible {
+    transform: none;
+  }
+}
+
+.site-footer {
+  border-top: 1px solid color-mix(in srgb, var(--surface-border) 70%, transparent) !important;
+  background:
+    radial-gradient(circle at 92% 6%, color-mix(in srgb, var(--brand-primary) 14%, transparent), transparent 38%),
+    color-mix(in srgb, var(--bg-card) 72%, #ffffff);
+}
+
+:root[data-theme="dark"] .site-footer {
+  background:
+    radial-gradient(circle at 92% 6%, color-mix(in srgb, var(--brand-primary) 20%, transparent), transparent 44%),
+    color-mix(in srgb, var(--bg-card) 90%, #0b1220);
+}
+
+.site-footer-text {
+  color: var(--text-muted);
+  max-width: 42ch;
+}
+
+.site-footer-title {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.75rem;
+  color: color-mix(in srgb, var(--brand-primary) 62%, var(--text-main));
+}
+
+.site-footer-links li + li {
+  margin-top: 0.42rem;
+}
+
+.site-footer-links a {
+  text-decoration: none;
+  color: color-mix(in srgb, var(--text-main) 88%, transparent);
+}
+
+.site-footer-links a:hover,
+.site-footer-links a:focus {
+  color: var(--brand-primary);
+}
+
+.site-footer-bottom {
+  border-top: 1px solid color-mix(in srgb, var(--surface-border) 74%, transparent);
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.policy-shell {
+  border: 1px solid color-mix(in srgb, var(--surface-border) 84%, transparent);
+  border-radius: 1.3rem;
+}
+
+.policy-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--brand-primary) 70%, var(--text-main));
+}
+
+.policy-section {
+  padding: 1rem 1.05rem;
+  border-radius: 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--surface-border) 84%, transparent);
+  background: color-mix(in srgb, var(--bg-card) 88%, #ffffff);
+}
+
+:root[data-theme="dark"] .policy-section {
+  background: color-mix(in srgb, var(--bg-card) 92%, #0b1220);
+}
+
+.policy-list {
+  padding-left: 1.1rem;
+}
+
+.policy-list li + li {
+  margin-top: 0.5rem;
+}
+
+.policy-meta {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.empty-state-card {
+  border: 1px dashed color-mix(in srgb, var(--surface-border) 82%, transparent);
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--brand-primary) 12%, transparent), transparent 40%),
+    color-mix(in srgb, var(--bg-card) 90%, #ffffff);
+}
+
+.empty-state-card h2,
+.empty-state-card h3 {
+  margin-bottom: 0.35rem;
+}
+
+@media (max-width: 991px) {
+  .site-footer {
+    margin-top: 2.5rem !important;
+  }
+
+  .policy-shell {
+    border-radius: 1rem;
   }
 }

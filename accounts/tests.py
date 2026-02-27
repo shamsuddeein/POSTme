@@ -38,3 +38,13 @@ class AccountAuthTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "owner@example.com")
         self.assertContains(response, "Building with Django every day.")
+
+    def test_authenticated_user_is_redirected_from_login_page(self):
+        self.client.login(username="owner", password="pass1234")
+        response = self.client.get(reverse("accounts:login"))
+        self.assertRedirects(response, reverse("dashboard:overview"), fetch_redirect_response=False)
+
+    def test_authenticated_user_is_redirected_from_signup_page(self):
+        self.client.login(username="owner", password="pass1234")
+        response = self.client.get(reverse("accounts:signup"))
+        self.assertRedirects(response, reverse("dashboard:overview"), fetch_redirect_response=False)

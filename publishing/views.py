@@ -147,8 +147,10 @@ class PostDetailView(DetailView):
         )
         context["like_count"] = post.likes.count()
         context["user_liked"] = False
+        context["user_bookmarked"] = False
         if self.request.user.is_authenticated:
             context["user_liked"] = post.likes.filter(user=self.request.user).exists()
+            context["user_bookmarked"] = post.bookmarks.filter(user=self.request.user).exists()
         return context
 
 

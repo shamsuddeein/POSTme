@@ -5,14 +5,26 @@
 {% block content %}
 <section class="mb-4">
   <h1 class="h3 display-font">Search results</h1>
-  <p class="text-muted mb-0">Showing matches for "{{ q }}"</p>
+  <p class="text-muted mb-0">
+    {% if q %}
+      Showing matches for "{{ q }}"
+    {% else %}
+      Enter a keyword to search posts by title or content.
+    {% endif %}
+  </p>
 </section>
 
 <div class="row g-3">
   {% for post in results %}
     <div class="col-md-6 col-xl-4">{% include 'includes/post_card.html' %}</div>
   {% empty %}
-    <p>No posts match your query.</p>
+    <div class="col-12">
+      <div class="surface-card empty-state-card p-4">
+        <h2 class="h5 display-font mb-2">No results found</h2>
+        <p class="text-muted mb-3">Try a shorter keyword, another topic, or browse all articles.</p>
+        <a class="btn btn-primary btn-sm" href="{% url 'publishing:list' %}">Browse articles</a>
+      </div>
+    </div>
   {% endfor %}
 </div>
 

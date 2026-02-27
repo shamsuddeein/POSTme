@@ -65,6 +65,14 @@ class DashboardPermissionTests(TestCase):
         response = self.client.get(reverse("dashboard:taxonomy"))
         self.assertEqual(response.status_code, 403)
 
+    def test_dashboard_hides_public_footer_and_public_nav_links(self):
+        self.client.login(username="reader", password="pass1234")
+        response = self.client.get(reverse("dashboard:overview"))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Website Rules")
+        self.assertNotContains(response, 'href="/about/"')
+        self.assertNotContains(response, 'href="/rules/"')
+
 
 class PostPublishFlowTests(TestCase):
     def setUp(self):

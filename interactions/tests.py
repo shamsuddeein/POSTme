@@ -7,7 +7,7 @@ from django.urls import reverse
 
 from publishing.models import Post
 
-from .models import Comment, Like
+from .models import Bookmark, Comment, Like
 
 User = get_user_model()
 
@@ -46,6 +46,18 @@ class InteractionTests(TestCase):
         response = self.client.post(like_url)
         self.assertEqual(response.status_code, 302)
         self.assertEqual(Like.objects.count(), 0)
+
+    def test_bookmark_unbookmark_toggle(self):
+        self.client.login(username="reader", password="pass1234")
+        bookmark_url = reverse("interactions:toggle_bookmark", kwargs={"slug": self.post.slug})
+
+        response = self.client.post(bookmark_url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Bookmark.objects.count(), 1)
+
+        response = self.client.post(bookmark_url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Bookmark.objects.count(), 0)
 
     def test_comment_create_edit_delete(self):
         self.client.login(username="reader", password="pass1234")

@@ -12,7 +12,13 @@
   {% for post in posts %}
     <div class="col-md-6 col-xl-4">{% include 'includes/post_card.html' %}</div>
   {% empty %}
-    <p>No posts in this category yet.</p>
+    <div class="col-12">
+      <div class="surface-card empty-state-card p-4">
+        <h2 class="h5 display-font mb-2">No posts in this category yet</h2>
+        <p class="text-muted mb-3">Try another category or browse all available posts.</p>
+        <a class="btn btn-primary btn-sm" href="{% url 'publishing:list' %}">Browse all articles</a>
+      </div>
+    </div>
   {% endfor %}
 </div>
 

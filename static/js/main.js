@@ -41,6 +41,32 @@ function showLikeFeedback(likeButton, message, tone = 'danger') {
   }
 }
 
+function setBookmarkButtonVisualState(bookmarkButton, bookmarked) {
+  bookmarkButton.classList.toggle('btn-primary', bookmarked);
+  bookmarkButton.classList.toggle('btn-outline-primary', !bookmarked);
+  bookmarkButton.textContent = bookmarked ? 'Saved' : 'Save';
+}
+
+function showBookmarkFeedback(bookmarkButton, message, tone = 'danger') {
+  const container = bookmarkButton.parentElement;
+  if (!container) return;
+
+  let feedback = container.querySelector('[data-bookmark-feedback]');
+  if (!feedback) {
+    feedback = document.createElement('div');
+    feedback.setAttribute('data-bookmark-feedback', '1');
+    feedback.setAttribute('aria-live', 'polite');
+    feedback.className = 'small mt-2';
+    container.appendChild(feedback);
+  }
+
+  feedback.textContent = message || '';
+  feedback.classList.remove('text-danger', 'text-success');
+  if (message) {
+    feedback.classList.add(tone === 'success' ? 'text-success' : 'text-danger');
+  }
+}
+
 function bindLikeButton() {
   const likeButton = document.querySelector('[data-like-button]');
   if (!likeButton) return;
@@ -84,6 +110,44 @@ function bindLikeButton() {
       }, 2000);
     } finally {
       likeButton.classList.remove('loading');
+    }
+  });
+}
+
+function bindBookmarkButton() {
+  const bookmarkButton = document.querySelector('[data-bookmark-button]');
+  if (!bookmarkButton) return;
+
+  bookmarkButton.addEventListener('click', async (event) => {
+    event.preventDefault();
+    const url = bookmarkButton.dataset.url;
+    bookmarkButton.classList.add('loading');
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': getCookie('csrftoken'),
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to update bookmark state');
+      }
+
+      const payload = await response.json();
+      const bookmarked = Boolean(payload.bookmarked);
+      bookmarkButton.dataset.bookmarked = bookmarked ? '1' : '0';
+      setBookmarkButtonVisualState(bookmarkButton, bookmarked);
+      showBookmarkFeedback(bookmarkButton, '', 'success');
+    } catch (err) {
+      console.error(err);
+      const wasBookmarked = bookmarkButton.dataset.bookmarked === '1';
+      setBookmarkButtonVisualState(bookmarkButton, wasBookmarked);
+      showBookmarkFeedback(bookmarkButton, 'Could not update bookmark. Please retry.');
+    } finally {
+      bookmarkButton.classList.remove('loading');
     }
   });
 }
@@ -718,6 +782,7 @@ window.addEventListener('DOMContentLoaded', () => {
   setThemeFromSettings();
   bindAutoDismissAlerts();
   bindLikeButton();
+  bindBookmarkButton();
   bindCommentForms();
   bindPostTimezoneField();
   bindPostingModeHints();

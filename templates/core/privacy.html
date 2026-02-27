@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy | {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<section class="policy-shell surface-card p-4 p-md-5">
+  <p class="policy-kicker mb-2">Legal</p>
+  <h1 class="display-font mb-3">Privacy Policy</h1>
+  <p class="text-muted mb-4">
+    This policy explains what information {{ site_settings.site_name }} collects and how it is used.
+  </p>
+
+  <div class="policy-section mb-4">
+    <h2 class="h5 display-font mb-2">Information we collect</h2>
+    <ul class="policy-list mb-0">
+      <li>Account details such as username, email, and profile data.</li>
+      <li>Content you publish, including article text, attachments, and comments.</li>
+      <li>Technical data such as IP address, browser details, and access logs.</li>
+    </ul>
+  </div>
+
+  <div class="policy-section mb-4">
+    <h2 class="h5 display-font mb-2">How we use information</h2>
+    <ul class="policy-list mb-0">
+      <li>Operate, secure, and improve the publishing platform.</li>
+      <li>Moderate abuse, enforce rules, and investigate suspicious activity.</li>
+      <li>Provide support and communicate service updates.</li>
+    </ul>
+  </div>
+
+  <div class="policy-section mb-4">
+    <h2 class="h5 display-font mb-2">Data sharing</h2>
+    <ul class="policy-list mb-0">
+      <li>We do not sell personal data.</li>
+      <li>Data may be shared with service providers strictly for platform operation.</li>
+      <li>Data may be disclosed when required by law or legal process.</li>
+    </ul>
+  </div>
+
+  <div class="policy-section mb-4">
+    <h2 class="h5 display-font mb-2">Your controls</h2>
+    <ul class="policy-list mb-0">
+      <li>You can edit account profile details from your account page.</li>
+      <li>You can request account and data-related support through the contact page.</li>
+      <li>You can review cookie usage in the Cookie Policy.</li>
+    </ul>
+  </div>
+
+  <p class="policy-meta mb-0">Last updated: {% now "F j, Y" %}</p>
+</section>
+{% endblock %}

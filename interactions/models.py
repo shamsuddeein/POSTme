@@ -24,6 +24,23 @@ class Like(models.Model):
         return f"{self.user} liked {self.post}"
 
 
+class Bookmark(models.Model):
+    """Stores saved posts so readers can return later."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="bookmarks")
+    post = models.ForeignKey("publishing.Post", on_delete=models.CASCADE, related_name="bookmarks")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "post"], name="unique_bookmark_per_user_post")
+        ]
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.user} bookmarked {self.post}"
+
+
 class CommentQuerySet(models.QuerySet):
     """Reusable queryset helpers for moderation-aware comment retrieval."""
 

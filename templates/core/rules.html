@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Website Rules | {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<section class="policy-shell surface-card p-4 p-md-5">
+  <p class="policy-kicker mb-2">Community Standard</p>
+  <h1 class="display-font mb-3">Website Rules</h1>
+  <p class="text-muted mb-4">
+    These rules apply to all users, content, and interactions on {{ site_settings.site_name }}.
+    Breaking these rules may lead to content removal, account suspension, or permanent bans.
+  </p>
+
+  <div class="policy-section mb-4">
+    <h2 class="h5 display-font mb-2">Core rules</h2>
+    <ol class="policy-list mb-0">
+      <li>Publish only content you own or have permission to publish.</li>
+      <li>No hate speech, harassment, threats, or targeted abuse.</li>
+      <li>No pornography, explicit sexual exploitation, or graphic violence.</li>
+      <li>No malware, phishing, credential theft, or scam content.</li>
+      <li>No impersonation of people, brands, or organizations.</li>
+      <li>No spam, artificial engagement, or repetitive low-value posting.</li>
+      <li>Respect legal rights, including copyright and privacy rights.</li>
+      <li>Use comments constructively; no coordinated trolling or brigading.</li>
+    </ol>
+  </div>
+
+  <div class="policy-section mb-4">
+    <h2 class="h5 display-font mb-2">Moderation actions</h2>
+    <ul class="policy-list mb-0">
+      <li>Content can be edited, hidden, or removed without prior notice.</li>
+      <li>Accounts can be restricted temporarily or permanently.</li>
+      <li>Repeated or severe violations can trigger an immediate ban.</li>
+      <li>Moderation decisions are final when abuse risk is high.</li>
+    </ul>
+  </div>
+
+  <p class="policy-meta mb-0">Last updated: {% now "F j, Y" %}</p>
+</section>
+{% endblock %}

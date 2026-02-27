@@ -6,8 +6,11 @@ from pathlib import Path
 from uuid import uuid4
 
 from django.conf import settings
+from django.core.cache import cache
 from django.core.validators import FileExtensionValidator
 from django.db import models
+from django.db.models.signals import post_delete, post_save
+from django.dispatch import receiver
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -18,6 +21,8 @@ from .utils import (
     plain_text_to_markdown,
     render_markdown_to_safe_html,
 )
+
+HOME_FEATURED_POST_IDS_CACHE_KEY = "home_featured_post_ids"
 
 
 def attachment_upload_path(instance, filename: str) -> str:
@@ -236,3 +241,10 @@ class PostAttachment(models.Model):
         elif self.attachment_type == self.AttachmentType.OTHER:
             self.extracted_text = ""
         super().save(*args, **kwargs)
+
+
+@receiver(post_save, sender=Post)
+@receiver(post_delete, sender=Post)
+def clear_home_featured_cache(*args, **kwargs):
+    """Keep homepage featured cards in sync with post updates/deletions."""
+    cache.delete(HOME_FEATURED_POST_IDS_CACHE_KEY)
